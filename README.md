@@ -63,6 +63,70 @@ python -m pip install -r requirements.txt -r xr_data\requirements.txt
 
 Clone outside OneDrive or any other synced folder. Create the venv once; **activate it in every new terminal** (`.venv\Scripts\activate`). The prompt should show `(.venv)`.
 
+
+### XR Hardware Setup
+
+#### First time set up:
+
+1. Through Steam, download Steam VR on the designated computer,
+
+2. On the Meta Quest 3, download Steam Link through the Meta Quest Store.
+   1. Once downloaded, open Steam Link on the Meta Quest and follow the given directions to connect the headset to the computer running Steam VR.
+      1. Ensure the computer and the headset are connected to the same WiFi network.
+   2. In the Steam Link app on the Meta Quest 3, if given the option, select the VR headset icon rather than the controller icon when connecting the meta quest to the computer. The headset icon launches the SteamVR connection, while the controller icon is for standard 2D Remote Play.
+
+3. Download Vive Hub on the same designated computer.
+
+4. Turn all trackers on by holding the power button, and plug in the tracker USB to the computer.
+
+5. On Vive Hub, access settings, go to VIVE Ultimate Tracker, and under setup click "Pair New".
+   1. Follow directions to connect each tracker.
+
+6. Once all trackers are connected, under setup complete the tracker setup with the "Start Setup" option.
+
+7. Ensure that the steam link application on the computer shows all devices connected (headset, hand controllers, and all three vive trackers)
+   1. If there is trouble connecting the trackers to Steam Link, there is an option to calibrate the trackers on the Steam Link application via the Meta Quest.
+      1. Accurate calibration is not important at this stage. This just helps with linking the hardware.
+
+8. So long as the steam link shows all devices connected you are ready to continue on the computer to record movements.
+
+#### In later recording sessions, the set up is as follows:
+
+1. Turn on the Meta Quest 3 and all three VIVE Ultimate Trackers.
+
+2. Connect the Vive USB to the designated computer.
+
+3. Open VIVE Hub on the computer, and continue to Settings.
+   1. If the trackers do not appear, click the "Pair New" option, and connect the trackers like before.
+   2. You do not need to recalibrate through "Start Setup" again unless the tracker calibration seems poor, or the setup/location of the recording has changed.
+
+4. Open SteamVR through Steam on the designated computer, and ensure the computer and headset are on the same WiFi network.
+
+5. Open the Steam Link application on the Quest 3 and connect to the designated computer.
+   1. When connecting to the computer, select the VR headset icon rather than the controller icon. The headset icon launches the SteamVR connection; the controller icon is for standard 2D Remote Play.
+
+6. Verify that the headset, both controllers, and all three trackers are connected and tracking on SteamVR.
+
+7. Confirm that each tracker is still assigned to the correct body location before recording.
+
+#### Troubleshooting Hardware:
+
+- If there is trouble connecting the Vive trackers to SteamVR, and you do not see the trackers on the SteamVR display on the designated computer, you can calibrate the trackers through the Steam Link to gain connection.
+  - To do this, go to Steam Link in the Meta Quest 3.
+    - On the bottom toolbar, find and click a button labeled "Vive Space Calibrator"
+    - Follow directions to calibrate the trackers.
+    - At the end of the calibration process there will be a pop-up screen showing icons representing all of the trackers. If the trackers are connected correctly, their icons will move if the trackers are moved.
+  - Accurate/successful calibration is not needed for a successful recording. In this case, using the Steam Link calibration is only useful in connecting the trackers to the SteamVR application.
+
+- If there is trouble connecting the headset to the computer via Steam Link (if the setup only allows connection through the controller icon and not the headset icon) check the network connection.
+  - The Meta Quest and Computer must be connected to the same WiFi network.
+    - The University network is not recommended, as it may not allow the two devices to connect. In the recordings for this project we used our personal cellular hotspots.
+
+- If the Steam Link environment is slow and/or lagging, check the network quality.
+  - In the runs completed for this project, there were issues when using the robotics lab network. For this reason, we opted to use our personal cellular hotspots.
+
+
+
 ## Quick start
 
 ```bat
