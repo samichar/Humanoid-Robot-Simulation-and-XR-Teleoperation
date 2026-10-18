@@ -4,12 +4,7 @@ ELEG 4870V/5870V Introduction to Robotics, University of Arkansas (Cognitive Rob
 
 ## Team
 
-| Member               | Role                      | Technical contribution                                                            |
-| -------------------- | ------------------------- | --------------------------------------------------------------------------------- |
-| Samantha Jackson     | Simulation lead (Task 1)  | MuJoCo + G1 environment, frame conventions, replay/retargeting into the simulator |
-| Mary-Claire Ridgeway | XR hardware lead (Task 2) | Meta Quest 3 + Vive setup, device mapping, calibration, repeatability             |
-| Katelyn Adair        | Data lead (Task 3)        | Recorder, processing, quality plots, data dictionary, documentation               |
-| Lillian Morris       |                           |                                                                                   |
+Samantha Jackson, Mary-Claire Ridgeway, Kaitlynn Adair, Lillian Morris
 
 ## System Overview
 
