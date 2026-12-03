@@ -1,0 +1,7 @@
+gymnasium==1.4.0
+stable-baselines3==2.9.2
+torch
+tensorboard
+pyyaml
+matplotlib
+pandas

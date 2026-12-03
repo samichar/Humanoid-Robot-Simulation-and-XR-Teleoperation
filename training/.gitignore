@@ -1,0 +1,6 @@
+__pycache__/
+runs_smoke/
+runs*/seed_*/checkpoints/
+# root .gitignore ignores *.zip; keep the trained policies (final checkpoint is a deliverable)
+!runs*/seed_*/best.zip
+!runs*/seed_*/last.zip

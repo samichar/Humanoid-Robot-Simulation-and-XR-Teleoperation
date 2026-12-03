@@ -1,0 +1,32 @@
+# PPO training config. Everything the handout asks you to report lives here.
+# Paths are relative to training/.
+seeds: [0, 1, 2]
+total_timesteps: 20_000_000
+n_envs: 8                    # parallel simulators; set to about your CPU core count
+n_steps: 256                 # rollout horizon per env (rollout = n_envs * n_steps)
+batch_size: 2048
+n_epochs: 5
+learning_rate: 3.0e-4
+lr_schedule: linear          # linear | constant
+gamma: 0.99
+gae_lambda: 0.95
+clip_range: 0.2
+ent_coef: 0.0
+max_grad_norm: 1.0
+target_kl: 0.03
+net_arch: [512, 256, 128]    # policy and value MLPs
+activation: elu
+log_std_init: -1.0           # small initial exploration: the policy outputs corrections to the reference
+eval_freq_steps: 500_000     # validation cadence
+n_val_episodes: 20
+checkpoint_rule: "max val success_rate; ties -> lowest val tracking_error"
+env_factory: env_factory:make_env
+dataset_dir: data            # clips are read from data/<dataset_version>/ named in splits_file
+splits_file: data/splits.json
+out_dir: runs
+device: cpu
+# environment settings (also used by evaluate.py)
+action_mode: residual        # residual | absolute   (ablation option)
+action_scale: 0.25           # rad per unit action
+randomize: true              # domain randomization on the train split (ablation option)
+episode_steps: 500           # 10 s at 50 Hz

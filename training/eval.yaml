@@ -1,0 +1,20 @@
+# Final test protocol (Task 4). Freeze this with the splits; never tune on its results.
+split: test_nominal
+test_seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109,
+             110, 111, 112, 113, 114, 115, 116, 117, 118, 119]     # 20 trials per condition
+
+# Policies to compare. "zero" = no policy: the retargeted reference goes straight to the PD servos
+# (the matched baseline for the comparison/ablation). Others: path to a run folder's best model.
+policies:
+  zero: zero
+  ppo_seed0: runs/seed_0/best
+  ppo_seed1: runs/seed_1/best
+  ppo_seed2: runs/seed_2/best
+
+# Conditions. {} = nominal. Keys are documented at the top of g1_imitation_env.py.
+conditions:
+  nominal: {}
+  tracking_gaps: {gap_interval_s: [2.0, 4.0], gap_len_s: 0.3}      # 300 ms of lost tracking every 2-4 s
+  pushes: {push_interval_s: [2.0, 4.0], push_vel: 0.5}              # 0.5 m/s pelvis shove every 2-4 s
+  input_delay: {ref_delay_steps: 5}                                 # 100 ms late reference
+  input_noise: {ref_noise_std: 0.05}                                # rad
