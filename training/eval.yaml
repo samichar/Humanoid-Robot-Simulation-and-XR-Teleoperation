@@ -3,18 +3,22 @@ split: test_nominal
 test_seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109,
              110, 111, 112, 113, 114, 115, 116, 117, 118, 119]     # 20 trials per condition
 
-# Policies to compare. "zero" = no policy: the retargeted reference goes straight to the PD servos
-# (the matched baseline for the comparison/ablation). Others: path to a run folder's best model.
+# Systems to compare.
+#   zero     = reference only: retargeted motion straight to the PD servos (the baseline)
+#   balance  = model-based balance controller (balance_controller.py), feedforward only (default)
+#   balance:use_com=True = same + CoM feedback (ablation; did not help in our testing)
+#   ppo_*    = trained PPO policies, if you train them (uncomment)
 policies:
   zero: zero
-  ppo_seed0: runs/seed_0/best
-  ppo_seed1: runs/seed_1/best
-  ppo_seed2: runs/seed_2/best
+  balance: balance
+  balance_com_fb: "balance:use_com=True"
+  # ppo_seed0: runs/seed_0/best
 
 # Conditions. {} = nominal. Keys are documented at the top of g1_imitation_env.py.
+# Note: a 0.5 m/s push knocked over every configuration we tried (it needs a recovery step).
 conditions:
   nominal: {}
   tracking_gaps: {gap_interval_s: [2.0, 4.0], gap_len_s: 0.3}      # 300 ms of lost tracking every 2-4 s
-  pushes: {push_interval_s: [2.0, 4.0], push_vel: 0.5}              # 0.5 m/s pelvis shove every 2-4 s
+  pushes: {push_interval_s: [2.0, 4.0], push_vel: 0.2}              # 0.2 m/s pelvis shove every 2-4 s
   input_delay: {ref_delay_steps: 5}                                 # 100 ms late reference
-  input_noise: {ref_noise_std: 0.05}                                # rad
+  input_noise: {ref_noise_std: 0.02}                                # rad

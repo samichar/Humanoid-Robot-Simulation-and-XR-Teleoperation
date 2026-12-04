@@ -16,7 +16,7 @@ max_grad_norm: 1.0
 target_kl: 0.03
 net_arch: [512, 256, 128]    # policy and value MLPs
 activation: elu
-log_std_init: -1.0           # small initial exploration: the policy outputs corrections to the reference
+log_std_init: -2.0           # small initial exploration (std 0.135): larger noise makes the G1 fall in <1 s
 eval_freq_steps: 500_000     # validation cadence
 n_val_episodes: 20
 checkpoint_rule: "max val success_rate; ties -> lowest val tracking_error"

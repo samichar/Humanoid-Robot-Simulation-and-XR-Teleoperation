@@ -1,6 +1,6 @@
 """Mean +/- std across seeds of validation metrics vs environment steps -> plots/training_curves.png
 and runs/summary.json (best-checkpoint validation metrics per seed + the selected seed).
-Run from training/:  python plot_training.py"""
+Run from training/:  python plot_training.py            (or --runs-dir runs_smoke)"""
 import glob, json
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -8,8 +8,12 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+import argparse, sys
 HERE = Path(__file__).resolve().parent
-runs = {Path(p).parent.name.split("seed_")[1]: pd.read_csv(p) for p in sorted(glob.glob(str(HERE / "runs" / "seed_*" / "metrics.csv")))}
+ap = argparse.ArgumentParser(); ap.add_argument("--runs-dir", default="runs"); RUNS = HERE / ap.parse_args().runs_dir
+runs = {Path(p).parent.name.split("seed_")[1]: pd.read_csv(p) for p in sorted(glob.glob(str(RUNS / "seed_*" / "metrics.csv")))}
+if not runs:
+    sys.exit(f"no {RUNS}/seed_*/metrics.csv found")
 (HERE / "plots").mkdir(exist_ok=True)
 cols = [("val_return", "Validation return"), ("val_success_rate", "Success rate"),
         ("val_fall_rate", "Fall rate"), ("val_tracking_error", "Keypoint tracking error (m)")]
@@ -27,5 +31,5 @@ for s, r in runs.items():
     best[s] = {k: float(b[k]) for k in ["env_steps", "val_success_rate", "val_fall_rate", "val_tracking_error"]}
 sel = max(best, key=lambda s: (best[s]["val_success_rate"], -best[s]["val_tracking_error"]))
 json.dump(dict(per_seed_best=best, selected_seed=sel, rule="max val success, tie -> min val tracking error"),
-          open(HERE / "runs" / "summary.json", "w"), indent=2)
+          open(RUNS / "summary.json", "w"), indent=2)
 print("selected seed:", sel)

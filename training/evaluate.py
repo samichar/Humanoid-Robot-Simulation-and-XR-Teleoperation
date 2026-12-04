@@ -1,7 +1,7 @@
 r"""Task 4 test harness: every policy x every condition x 20 seeded trials on the frozen test split.
 
     python evaluate.py                       # everything in eval.yaml
-    python evaluate.py --policies zero ppo_seed0 --conditions nominal pushes
+    python evaluate.py --policies zero balance --conditions nominal pushes
 
 Outputs (results/):
     eval_trials.csv     one row per trial (machine-readable, every metric)
@@ -29,9 +29,22 @@ METRICS = ["success", "fell", "duration_s", "tracking_error_m", "joint_rms_rad",
            "action_rate", "gap_steps", "pushes", "policy_ms", "command_rate_hz"]
 
 
-def load_policy(spec, train_cfg):
+def parse_balance(spec):
+    """'balance' or 'balance:use_com=True,kp_com=0.3' -> controller keyword arguments."""
+    kw = {}
+    if ":" in spec:
+        for item in spec.split(":", 1)[1].split(","):
+            k, v = item.split("=")
+            kw[k.strip()] = yaml.safe_load(v)
+    return kw
+
+
+def load_policy(spec, train_cfg, env=None):
     if spec == "zero":
         return lambda obs: np.zeros(29, np.float32)
+    if spec.startswith("balance"):                      # model-based controller, bound to this env
+        from balance_controller import BalanceController
+        return BalanceController(env, **parse_balance(spec))
     path = HERE / spec
     model = PPO.load(str(path) + ".zip", device="cpu")
     dummy = DummyVecEnv([lambda: make_env("val", 0, train_cfg)])
@@ -42,6 +55,8 @@ def load_policy(spec, train_cfg):
 
 def run_trial(policy, env, seed, log):
     obs, info0 = env.reset(seed=seed)
+    if hasattr(policy, "reset"):                         # controller: start in its balanced pose
+        policy.reset()
     u = env.unwrapped
     rows, t_pol, done = [], [], False
     while not done:
@@ -74,11 +89,13 @@ def main(a):
     seeds = ev["test_seeds"][: a.trials] if a.trials else ev["test_seeds"]
     trials = []
     for pname, spec in policies.items():
-        if spec != "zero" and not (HERE / (spec + ".zip")).exists():
+        if spec != "zero" and not spec.startswith("balance") and not (HERE / (spec + ".zip")).exists():
             print(f"[skip] {pname}: {spec}.zip not found"); continue
-        policy = load_policy(spec, train_cfg)
+        policy = None if spec.startswith("balance") else load_policy(spec, train_cfg)
         for cname, perturb in conditions.items():
             env = make_env(ev["split"], 0, train_cfg, perturb=perturb or None)
+            if spec.startswith("balance"):
+                policy = load_policy(spec, train_cfg, env)
             for s in seeds:
                 res, rows = run_trial(policy, env, s, log=True)
                 trials.append(dict(policy=pname, condition=cname, seed=s, **res))
