@@ -13,7 +13,9 @@ Pipeline, every 20 ms (50 Hz):
     -> balance correction (balance_controller, one frame at a time) -> command limits -> MuJoCo, 10 x 2 ms
 
 Safety state machine:
-    CALIBRATE  stand still 1.5 s; neutral pose captured        -> ACTIVE
+    WAIT       (live) robot stands until key C is pressed       -> COUNTDOWN
+    COUNTDOWN  3 s to get into the neutral pose                 -> CALIBRATE
+    CALIBRATE  hold still 1.5 s; neutral pose captured (retries if anyone moved) -> ACTIVE
     ACTIVE     robot follows the operator                       -> HOLD / FALLEN / ESTOP
     HOLD       input stale, invalid, jumping or too late: reference frozen at the last good pose, robot
                keeps balancing; after 0.5 s of good input it blends back over 0.5 s -> ACTIVE
@@ -51,6 +53,8 @@ MAX_JUMP_M = 0.25       # position change in one 20 ms tick that is treated as a
 MAX_LATENCY_S = 0.15    # pose age at command time above this -> HOLD
 RECOVER_S = 0.5         # healthy input needed before leaving HOLD
 BLEND_S = 0.5           # blend from the frozen pose back to live
+COUNTDOWN_S = 3.0       # after pressing C: time to get into the neutral pose before capture starts
+STILL_M = 0.03          # max position spread (std) of any device during the 1.5 s neutral capture
 FALL_Z, FALL_TILT_DEG = 0.40, 60.0
 RESET_PAUSE_S = 1.0
 FILTER_HZ = 5.0         # causal first-order low-pass on targets (adds ~1/(2*pi*fc) = 32 ms of lag)
@@ -69,6 +73,10 @@ class LiveTeleop:
         self.injections = parse_injections(a.inject)
         # --upper-body: headset + controllers only; pelvis and feet are pinned to the standing pose
         self.active = ["head", "left_hand", "right_hand"] if a.upper_body else list(SEGMENTS)
+        if a.pin_feet and not a.upper_body:              # track pelvis (squats) but keep the feet planted
+            self.active = [s for s in self.active if s not in ("left_foot", "right_foot")]
+        # live: wait for the operator to press C before calibrating; recordings start in neutral already
+        self.wait_for_key = a.source == "openvr" if a.wait is None else a.wait == "yes"
         M = rt.build_model(SEGMENTS)                         # G1 + IK sites + target markers
         self.M = M
         self.sim, self.ik, self.scratch = mujoco.MjData(M), mujoco.MjData(M), mujoco.MjData(M)
@@ -100,7 +108,7 @@ class LiveTeleop:
         self.corr = np.zeros(len(self.bal.bal_act))
         self.reset_robot()
         # state
-        self.state, self.state_since, self.reason = "CALIBRATE", 0.0, "start"
+        self.state, self.state_since, self.reason = ("WAIT" if self.wait_for_key else "CALIBRATE"), 0.0, "start"
         self.cal_buf = {s: [] for s in self.active}
         self.cal = None; self.off = None
         self.last_good = {}; self.last_valid_t = {}; self.filt = {}
@@ -215,7 +223,7 @@ class LiveTeleop:
         for k in self.keys:
             if k == "E": self.set_state("ESTOP", "e-stop key", now)
             elif k == "R" and self.state == "ESTOP": self.set_state("HOLD", "e-stop cleared", now)
-            elif k == "C": self.cal = None; self.set_state("CALIBRATE", "recalibrate key", now)
+            elif k == "C": self.cal = None; self.set_state("COUNTDOWN", "calibrate key", now)
             elif k == "P": self.sim.qvel[0] += 0.5; self.events.append({"t": round(now, 3), "event": "push 0.5 m/s"})
         self.keys = []
         btn = self.src.button_pressed() if hasattr(self.src, "button_pressed") else False
@@ -223,6 +231,8 @@ class LiveTeleop:
             self.set_state("ESTOP", "controller menu button", now)
         self.estop_button_prev = btn
         for kind, args in self.injections:                  # scripted tests (estop / push; the rest are in sources.py)
+            if kind == "calib" and now >= float(args[0]) and ("calib", args[0]) not in self.fired:
+                self.fired.add(("calib", args[0])); self.keys.append("C")
             if kind not in ("estop", "push"):
                 continue
             t0 = float(args[0])
@@ -236,13 +246,30 @@ class LiveTeleop:
                 self.sim.qvel[0] += float(args[1]); self.events.append({"t": round(now, 3), "event": f"push {args[1]} m/s"})
 
         # --- states
-        if self.state == "CALIBRATE":
+        if self.state == "WAIT":
+            if self.tick % (3 * CONTROL_HZ) == 0:
+                print("  ready: stand in a neutral pose (arms down, look forward) and press C in the viewer")
+        elif self.state == "COUNTDOWN":
+            left = COUNTDOWN_S - (now - self.state_since)
+            if abs(left - round(left)) < DT / 2 and left > 0.1:
+                print(f"  calibrating in {round(left)}...")
+            if left <= 0:
+                self.set_state("CALIBRATE", "countdown done, hold still", now)
+        elif self.state == "CALIBRATE":
             for s, v in seg.items():
                 self.cal_buf[s].append(v)
             # same window as the offline pipeline: the first NEUTRAL_S seconds, needing >= 0.5 s of
             # valid samples per device (extends while a device is missing)
             missing = [s for s, b in self.cal_buf.items() if len(b) < 0.5 * CONTROL_HZ]
             if now - self.state_since >= rp.NEUTRAL_S and not missing:
+                moving = {s: float(np.linalg.norm(np.std([b[0] for b in buf], axis=0)))
+                          for s, buf in self.cal_buf.items()}
+                moving = {s: v for s, v in moving.items() if v > STILL_M}
+                if moving:                                   # operator moved: neutral pose would be wrong
+                    print("  moved during calibration (" + ", ".join(f"{s} {v * 100:.1f} cm" for s, v in moving.items())
+                          + "), retrying - hold still")
+                    self.set_state("COUNTDOWN", "moved during calibration", now)
+                    return self._finish_tick(now, problems, age, t_start)
                 self.calibrate(); self.filt = {}
                 self.blend_from, self.blend_t0 = self.q_stand.copy(), now     # ease in from standing
                 self.set_state("ACTIVE", "calibrated", now)
@@ -293,7 +320,7 @@ class LiveTeleop:
             self.q_ref = q_live
         elif self.state == "HOLD" and self.q_frozen is not None:
             self.q_ref = self.q_frozen
-        elif self.state in ("CALIBRATE", "FALLEN"):
+        elif self.state in ("WAIT", "COUNTDOWN", "CALIBRATE", "FALLEN"):
             self.q_ref = self.q_stand.copy()
 
         # --- balance correction + command limits (not in ESTOP: command frozen)
@@ -319,7 +346,14 @@ class LiveTeleop:
             why = self.fallen()
             if why:
                 self.set_state("FALLEN", why, now)
+        self._finish_tick(now, problems, age, t_start, t_cmd)
 
+    def _finish_tick(self, now, problems, age, t_start, t_cmd=None):
+        if t_cmd is None:
+            self.sim.ctrl[:] = self.cmd
+            t_cmd = time.perf_counter()
+            for _ in range(self.sub):
+                mujoco.mj_step(self.M, self.sim)
         compute_ms = (t_cmd - t_start) * 1000
         self.rows.append([round(now, 4), self.state, round(age * 1000, 1), round(compute_ms, 2),
                           round(age * 1000 + compute_ms, 1), len(problems), round(float(self.sim.qpos[2]), 4),
@@ -339,7 +373,11 @@ class LiveTeleop:
             from mujoco import viewer as mjviewer
             names = {69: "E", 82: "R", 67: "C", 80: "P", 81: "Q", 256: "Q"}
             viewer = mjviewer.launch_passive(self.M, self.sim, key_callback=lambda k: self.keys.append(names.get(k, "")))
-        print("Stand still in a neutral pose (arms down, looking forward) for calibration...")
+        if self.wait_for_key:
+            print("Put the headset on. When standing in a neutral pose (arms down, looking forward), press C in the "
+                  "MuJoCo window (or have a teammate press it). 3 s countdown, then hold still for 1.5 s.")
+        else:
+            print("Calibrating from the first 1.5 s (neutral pose)...")
         t_next = time.perf_counter()
         try:
             while True:
@@ -439,6 +477,10 @@ if __name__ == "__main__":
     ap.add_argument("--headless", action="store_true", help="no viewer (for scripted tests)")
     ap.add_argument("--no-balance", action="store_true", help="send the IK pose straight to the servos")
     ap.add_argument("--max-correction", type=float, default=0.5, help="balance correction limit (rad)")
+    ap.add_argument("--pin-feet", action="store_true",
+                    help="ignore the foot trackers: feet stay planted, pelvis/head/hands are tracked (more stable)")
+    ap.add_argument("--wait", choices=["yes", "no"], default=None,
+                    help="wait for key C before calibrating (default: yes for openvr, no for file/mock)")
     ap.add_argument("--upper-body", action="store_true",
                     help="headset + controllers only (no trackers): legs and pelvis stay in the standing pose")
     ap.add_argument("--save-raw", metavar="ID", help="also save the input stream as xr_data/data/raw/<ID>.npz/.json")
