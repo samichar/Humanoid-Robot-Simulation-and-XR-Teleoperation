@@ -1,0 +1,36 @@
+{
+  "dataset_version": "v2",
+  "config_hash": "2f1a8a1c30e0",
+  "git_commit": "f28d7b3a3af397e51d0d65d0c71e851d5dd0fb79",
+  "splits": {
+    "train": [
+      "stand",
+      "still_01",
+      "still_02",
+      "still_03",
+      "left_arm_raise_01",
+      "left_arm_raise_03",
+      "right_arm_raise_01",
+      "right_arm_raise_02",
+      "right_arm_raise_03",
+      "both_arms_01",
+      "both_arms_03",
+      "squat_01",
+      "squat_02"
+    ],
+    "val": [
+      "still_04",
+      "left_arm_raise_04",
+      "right_arm_raise_04",
+      "both_arms_04",
+      "squat_04"
+    ],
+    "test_nominal": [
+      "still_05",
+      "left_arm_raise_05",
+      "right_arm_raise_05",
+      "both_arms_05",
+      "squat_05"
+    ]
+  }
+}

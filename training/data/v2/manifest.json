@@ -1,0 +1,759 @@
+{
+  "dataset_version": "v2",
+  "config_hash": "2f1a8a1c30e0",
+  "git_commit": "f28d7b3a3af397e51d0d65d0c71e851d5dd0fb79",
+  "rate_hz": 50,
+  "content": "qpos (N,36): pelvis pos (3), pelvis quat wxyz (4), 29 joints in actuator order",
+  "produced_by": "simulation/retarget.py --mode kinematic",
+  "clips": {
+    "still_01": {
+      "raw_sha256": "0658e5fee8b3d23a82107c5e6932d667c3991b36f5d9679843d2e6af927e674d",
+      "label": "still",
+      "operator": "SAM",
+      "frames": 1500,
+      "ik_error_mm": {
+        "head": {
+          "mean": 132.22076891276308,
+          "max": 230.85597467038494
+        },
+        "left_foot": {
+          "mean": 0.08103206620241754,
+          "max": 0.11453189410587558
+        },
+        "left_hand": {
+          "mean": 14.498139653335167,
+          "max": 24.424475873426307
+        },
+        "pelvis": {
+          "mean": 2.3469207213454495,
+          "max": 3.5522197354291793
+        },
+        "right_foot": {
+          "mean": 0.07197031386687266,
+          "max": 0.11001441990345082
+        },
+        "right_hand": {
+          "mean": 14.49194291075198,
+          "max": 24.507604227564443
+        }
+      },
+      "joint_limit_hits": 346,
+      "max_joint_speed_rad_s": 0.6767095685009328
+    },
+    "still_02": {
+      "raw_sha256": "925e388de29b83c2f782eff2d1286c3a611e97832dceb22cdcdf0cbee3a50c3e",
+      "label": "still",
+      "operator": "SAM",
+      "frames": 1500,
+      "ik_error_mm": {
+        "head": {
+          "mean": 11.278364523668683,
+          "max": 30.425442713866026
+        },
+        "left_foot": {
+          "mean": 0.571166949517819,
+          "max": 2.7353344053057254
+        },
+        "left_hand": {
+          "mean": 1.8263063918419078,
+          "max": 5.48762638400625
+        },
+        "pelvis": {
+          "mean": 0.7919291340982167,
+          "max": 3.6139672997246093
+        },
+        "right_foot": {
+          "mean": 0.029702401465138265,
+          "max": 0.08431220099937102
+        },
+        "right_hand": {
+          "mean": 1.6702736667835278,
+          "max": 6.302844060697151
+        }
+      },
+      "joint_limit_hits": 0,
+      "max_joint_speed_rad_s": 0.6060956319810185
+    },
+    "still_03": {
+      "raw_sha256": "6794de50897c6ed84e5509cffb90ff8e696556d709d57abd9535a770d349a0a6",
+      "label": "still",
+      "operator": "SAM",
+      "frames": 1500,
+      "ik_error_mm": {
+        "head": {
+          "mean": 43.31804366420527,
+          "max": 205.7459489435202
+        },
+        "left_foot": {
+          "mean": 0.03262957796385912,
+          "max": 0.20463908142059395
+        },
+        "left_hand": {
+          "mean": 8.306444839644756,
+          "max": 21.450944650073033
+        },
+        "pelvis": {
+          "mean": 1.480721590832689,
+          "max": 3.672675965184062
+        },
+        "right_foot": {
+          "mean": 0.02045519598502123,
+          "max": 0.10009468521942808
+        },
+        "right_hand": {
+          "mean": 8.370148963570513,
+          "max": 21.006429496458022
+        }
+      },
+      "joint_limit_hits": 0,
+      "max_joint_speed_rad_s": 0.7596922888534821
+    },
+    "still_04": {
+      "raw_sha256": "c444b25c2f06dd33b1229ae0dd020703d7b757887b98fd24bffd86abf1d94a53",
+      "label": "still",
+      "operator": "SAM",
+      "frames": 1500,
+      "ik_error_mm": {
+        "head": {
+          "mean": 25.196339671236522,
+          "max": 52.52960271495098
+        },
+        "left_foot": {
+          "mean": 0.0686457632547984,
+          "max": 0.1614892104332139
+        },
+        "left_hand": {
+          "mean": 2.320997138429003,
+          "max": 9.525883342540693
+        },
+        "pelvis": {
+          "mean": 0.420345339238044,
+          "max": 1.424217497107842
+        },
+        "right_foot": {
+          "mean": 0.06345397369915401,
+          "max": 0.2940380183170345
+        },
+        "right_hand": {
+          "mean": 3.3194741133636985,
+          "max": 9.55051361417808
+        }
+      },
+      "joint_limit_hits": 0,
+      "max_joint_speed_rad_s": 1.1165986209226153
+    },
+    "still_05": {
+      "raw_sha256": "8df18c3c2bb8cf2c08bf4ff4afcf4027e66fcc86cb78cac3666e59a44c86e8a4",
+      "label": "still",
+      "operator": "SAM",
+      "frames": 1500,
+      "ik_error_mm": {
+        "head": {
+          "mean": 127.39526058391753,
+          "max": 258.5029590170619
+        },
+        "left_foot": {
+          "mean": 0.15455419115952776,
+          "max": 0.7143897123318442
+        },
+        "left_hand": {
+          "mean": 16.76381526911329,
+          "max": 28.230315971670933
+        },
+        "pelvis": {
+          "mean": 3.6899817609436227,
+          "max": 5.937412543426266
+        },
+        "right_foot": {
+          "mean": 0.611253859994282,
+          "max": 2.1675179941476914
+        },
+        "right_hand": {
+          "mean": 17.067691980823234,
+          "max": 27.484329831047006
+        }
+      },
+      "joint_limit_hits": 193,
+      "max_joint_speed_rad_s": 1.2466880551728816
+    },
+    "left_arm_raise_01": {
+      "raw_sha256": "9b69bdd286e04d59edd3af31fce87175256b4b2db7bba3a97c0715b11151ac70",
+      "label": "left_arm_raise",
+      "operator": "SAM",
+      "frames": 1500,
+      "ik_error_mm": {
+        "head": {
+          "mean": 106.11632954502024,
+          "max": 267.4699025007418
+        },
+        "left_foot": {
+          "mean": 0.06950406538614794,
+          "max": 0.72094644104991
+        },
+        "left_hand": {
+          "mean": 8.643710854661396,
+          "max": 44.680984988072595
+        },
+        "pelvis": {
+          "mean": 1.3730687053709465,
+          "max": 4.18151783072167
+        },
+        "right_foot": {
+          "mean": 0.1454531997277171,
+          "max": 1.3151990203440718
+        },
+        "right_hand": {
+          "mean": 7.490707099737068,
+          "max": 39.92796872075441
+        }
+      },
+      "joint_limit_hits": 95,
+      "max_joint_speed_rad_s": 4.125234683774982
+    },
+    "left_arm_raise_03": {
+      "raw_sha256": "308765e453ce688e82160373eec4665b5423560ef904d7ef1e5720655652ab7c",
+      "label": "left_arm_raise",
+      "operator": "SAM",
+      "frames": 1500,
+      "ik_error_mm": {
+        "head": {
+          "mean": 62.61739985611622,
+          "max": 97.88388242609867
+        },
+        "left_foot": {
+          "mean": 0.04165163600198038,
+          "max": 0.11623754852360417
+        },
+        "left_hand": {
+          "mean": 4.824780026402308,
+          "max": 29.204740004616262
+        },
+        "pelvis": {
+          "mean": 0.7464948806735686,
+          "max": 3.6186409769830403
+        },
+        "right_foot": {
+          "mean": 0.022333428509969232,
+          "max": 0.08234162769201882
+        },
+        "right_hand": {
+          "mean": 7.2515361781032155,
+          "max": 35.05577085797469
+        }
+      },
+      "joint_limit_hits": 0,
+      "max_joint_speed_rad_s": 2.115959837531034
+    },
+    "left_arm_raise_04": {
+      "raw_sha256": "accdafde1b9632d46e272167ce940da96124c9bf7e3018f24870a775bac6269a",
+      "label": "left_arm_raise",
+      "operator": "SAM",
+      "frames": 1500,
+      "ik_error_mm": {
+        "head": {
+          "mean": 19.991907015263497,
+          "max": 87.60565579731569
+        },
+        "left_foot": {
+          "mean": 0.04449679360420631,
+          "max": 0.14860385025170986
+        },
+        "left_hand": {
+          "mean": 2.231353540895835,
+          "max": 14.344378995102744
+        },
+        "pelvis": {
+          "mean": 0.387557869923201,
+          "max": 2.260533176594301
+        },
+        "right_foot": {
+          "mean": 0.025991600985029253,
+          "max": 0.08650368342298037
+        },
+        "right_hand": {
+          "mean": 2.2533259089382494,
+          "max": 12.055723204598868
+        }
+      },
+      "joint_limit_hits": 0,
+      "max_joint_speed_rad_s": 1.1122532803189977
+    },
+    "left_arm_raise_05": {
+      "raw_sha256": "054cc796e5b96beb313878b342f9ae14804f6d4d84495d3a630fd859c1d146f3",
+      "label": "left_arm_raise",
+      "operator": "SAM",
+      "frames": 1500,
+      "ik_error_mm": {
+        "head": {
+          "mean": 17.208188212223508,
+          "max": 43.85538274004757
+        },
+        "left_foot": {
+          "mean": 0.0982609456543596,
+          "max": 0.8871662270512003
+        },
+        "left_hand": {
+          "mean": 1.6899859056887463,
+          "max": 12.316817494855025
+        },
+        "pelvis": {
+          "mean": 0.22820563795160964,
+          "max": 1.865348140013085
+        },
+        "right_foot": {
+          "mean": 0.03530596832841661,
+          "max": 0.1060830958375399
+        },
+        "right_hand": {
+          "mean": 1.2511301335770961,
+          "max": 9.41045440433396
+        }
+      },
+      "joint_limit_hits": 0,
+      "max_joint_speed_rad_s": 1.5676151679756445
+    },
+    "right_arm_raise_01": {
+      "raw_sha256": "0321d1d2cb1e9c15453df78eb1a15dce5ed150fea5286290bd0b8942cb85f126",
+      "label": "right_arm_raise",
+      "operator": "SAM",
+      "frames": 1500,
+      "ik_error_mm": {
+        "head": {
+          "mean": 37.48925427171444,
+          "max": 92.82839767020543
+        },
+        "left_foot": {
+          "mean": 0.021853178434258255,
+          "max": 0.1358843568375271
+        },
+        "left_hand": {
+          "mean": 2.6962534307076633,
+          "max": 26.08059231329254
+        },
+        "pelvis": {
+          "mean": 0.3696615650711282,
+          "max": 2.5385878105471527
+        },
+        "right_foot": {
+          "mean": 0.023135175753187354,
+          "max": 0.1748276221402747
+        },
+        "right_hand": {
+          "mean": 3.5999508031791083,
+          "max": 25.885746835873384
+        }
+      },
+      "joint_limit_hits": 14,
+      "max_joint_speed_rad_s": 2.446016071220347
+    },
+    "right_arm_raise_02": {
+      "raw_sha256": "2678673e3caa4b3579d2fab6e1f9864649001b378f196ce218290085d544abbb",
+      "label": "right_arm_raise",
+      "operator": "SAM",
+      "frames": 1500,
+      "ik_error_mm": {
+        "head": {
+          "mean": 106.03348835141412,
+          "max": 249.12588633827798
+        },
+        "left_foot": {
+          "mean": 0.04752003639116538,
+          "max": 0.27212586065236094
+        },
+        "left_hand": {
+          "mean": 21.496821426601223,
+          "max": 51.63267605632662
+        },
+        "pelvis": {
+          "mean": 2.3697254713118343,
+          "max": 4.665595108708799
+        },
+        "right_foot": {
+          "mean": 0.04594450677966844,
+          "max": 0.09610090635002659
+        },
+        "right_hand": {
+          "mean": 15.60072817654499,
+          "max": 42.42861572291313
+        }
+      },
+      "joint_limit_hits": 117,
+      "max_joint_speed_rad_s": 7.499999999999996
+    },
+    "right_arm_raise_03": {
+      "raw_sha256": "b5f2cc4d24a148171d12929fc36b64440ff5484dfdccc44be3028c2b0b90b740",
+      "label": "right_arm_raise",
+      "operator": "SAM",
+      "frames": 1500,
+      "ik_error_mm": {
+        "head": {
+          "mean": 37.0779357861087,
+          "max": 65.08318194476838
+        },
+        "left_foot": {
+          "mean": 0.16443711121649685,
+          "max": 0.7630713366134048
+        },
+        "left_hand": {
+          "mean": 1.0971938675320108,
+          "max": 9.28348851562814
+        },
+        "pelvis": {
+          "mean": 0.5163277543317513,
+          "max": 1.870906189161807
+        },
+        "right_foot": {
+          "mean": 0.3562068689576727,
+          "max": 1.1594428531619223
+        },
+        "right_hand": {
+          "mean": 1.6836289401868159,
+          "max": 12.655943061804896
+        }
+      },
+      "joint_limit_hits": 0,
+      "max_joint_speed_rad_s": 1.6168032732523652
+    },
+    "right_arm_raise_04": {
+      "raw_sha256": "bc15bffdc4d2d6dcd3e013bdbc9369b6a6540ff0720b61e33fdc9d4b06069577",
+      "label": "right_arm_raise",
+      "operator": "SAM",
+      "frames": 1500,
+      "ik_error_mm": {
+        "head": {
+          "mean": 9.19199212801624,
+          "max": 62.764065657986286
+        },
+        "left_foot": {
+          "mean": 0.06902697782126802,
+          "max": 0.8344504202362633
+        },
+        "left_hand": {
+          "mean": 2.115476831763709,
+          "max": 17.464386787698114
+        },
+        "pelvis": {
+          "mean": 0.32542047794660667,
+          "max": 1.9982854683826867
+        },
+        "right_foot": {
+          "mean": 0.16299835935258872,
+          "max": 1.173441298365152
+        },
+        "right_hand": {
+          "mean": 1.8318212301838346,
+          "max": 18.72377952067574
+        }
+      },
+      "joint_limit_hits": 0,
+      "max_joint_speed_rad_s": 3.4045871658350713
+    },
+    "right_arm_raise_05": {
+      "raw_sha256": "34410f805446c31d8e61128d3ce6446850472a1975b52cda919f507a643d9bae",
+      "label": "right_arm_raise",
+      "operator": "SAM",
+      "frames": 1500,
+      "ik_error_mm": {
+        "head": {
+          "mean": 34.06607561745708,
+          "max": 114.11311729845704
+        },
+        "left_foot": {
+          "mean": 0.0533987192904771,
+          "max": 0.31316479422561444
+        },
+        "left_hand": {
+          "mean": 5.713566618802763,
+          "max": 26.844192952683727
+        },
+        "pelvis": {
+          "mean": 0.8081771840906731,
+          "max": 3.1094788563701155
+        },
+        "right_foot": {
+          "mean": 0.08028495896927156,
+          "max": 0.3526453666970809
+        },
+        "right_hand": {
+          "mean": 5.694699724326245,
+          "max": 22.54338846466129
+        }
+      },
+      "joint_limit_hits": 0,
+      "max_joint_speed_rad_s": 3.044478240744556
+    },
+    "both_arms_01": {
+      "raw_sha256": "63684964320aa5c6fe5dd70f04ae00af415c7b92ba07c7333be40d6b73c0a689",
+      "label": "both_arms",
+      "operator": "SAM",
+      "frames": 1500,
+      "ik_error_mm": {
+        "head": {
+          "mean": 40.436347931586,
+          "max": 73.64489365442762
+        },
+        "left_foot": {
+          "mean": 0.20813540932891142,
+          "max": 1.2155689446681646
+        },
+        "left_hand": {
+          "mean": 1.9295870129150285,
+          "max": 12.747004041795316
+        },
+        "pelvis": {
+          "mean": 0.37358953801353195,
+          "max": 2.162237184214097
+        },
+        "right_foot": {
+          "mean": 0.17690621280012558,
+          "max": 1.1668155549930896
+        },
+        "right_hand": {
+          "mean": 1.9437031917104493,
+          "max": 12.523974923912892
+        }
+      },
+      "joint_limit_hits": 0,
+      "max_joint_speed_rad_s": 2.6039280104401987
+    },
+    "both_arms_03": {
+      "raw_sha256": "bbac4b0a2b029c166093485d2a41d98de52911abe142592aa66fb7d8f7dce924",
+      "label": "both_arms",
+      "operator": "SAM",
+      "frames": 1500,
+      "ik_error_mm": {
+        "head": {
+          "mean": 87.90203957166375,
+          "max": 245.94798121294562
+        },
+        "left_foot": {
+          "mean": 0.038847165497900335,
+          "max": 0.09537428965891677
+        },
+        "left_hand": {
+          "mean": 9.06138901317293,
+          "max": 80.29227169332866
+        },
+        "pelvis": {
+          "mean": 0.7681444636405231,
+          "max": 3.4657263145001562
+        },
+        "right_foot": {
+          "mean": 0.05679015906650502,
+          "max": 0.29874549019458385
+        },
+        "right_hand": {
+          "mean": 9.002478951246575,
+          "max": 81.27993335804528
+        }
+      },
+      "joint_limit_hits": 161,
+      "max_joint_speed_rad_s": 8.266432253293434
+    },
+    "both_arms_04": {
+      "raw_sha256": "ee4d10f8e564cedbcce793c443f747840f2bb0a108323fb434770141b5290905",
+      "label": "both_arms",
+      "operator": "SAM",
+      "frames": 1500,
+      "ik_error_mm": {
+        "head": {
+          "mean": 37.68072664657872,
+          "max": 63.71171414808063
+        },
+        "left_foot": {
+          "mean": 0.07409852812998677,
+          "max": 0.5171194795399382
+        },
+        "left_hand": {
+          "mean": 1.4556305752337761,
+          "max": 3.063600683745459
+        },
+        "pelvis": {
+          "mean": 0.24195427421056329,
+          "max": 0.5780106105521666
+        },
+        "right_foot": {
+          "mean": 0.03973518639249948,
+          "max": 0.2825580561137542
+        },
+        "right_hand": {
+          "mean": 1.397741511441868,
+          "max": 3.069653652645769
+        }
+      },
+      "joint_limit_hits": 0,
+      "max_joint_speed_rad_s": 1.8749620283690864
+    },
+    "both_arms_05": {
+      "raw_sha256": "4b547d518fc5bf9bf699b4051695effc9308ca662486048e4c28ecb20ce1199a",
+      "label": "both_arms",
+      "operator": "SAM",
+      "frames": 1500,
+      "ik_error_mm": {
+        "head": {
+          "mean": 35.13811215296847,
+          "max": 72.27304323239775
+        },
+        "left_foot": {
+          "mean": 0.580823816267736,
+          "max": 1.8632820604916602
+        },
+        "left_hand": {
+          "mean": 1.3408646376467723,
+          "max": 7.200436771442664
+        },
+        "pelvis": {
+          "mean": 0.7250856565039145,
+          "max": 2.608936588490868
+        },
+        "right_foot": {
+          "mean": 0.31505983077864963,
+          "max": 1.3920370017740136
+        },
+        "right_hand": {
+          "mean": 1.3457824499645437,
+          "max": 3.4387287332126313
+        }
+      },
+      "joint_limit_hits": 0,
+      "max_joint_speed_rad_s": 2.6872709339595238
+    },
+    "squat_01": {
+      "raw_sha256": "1d3e565d5ed9de4700b833988ad7110b4da3f2562ae0caf0caca9b6b1db8e850",
+      "label": "squat",
+      "operator": "SAM",
+      "frames": 1500,
+      "ik_error_mm": {
+        "head": {
+          "mean": 64.58811344343633,
+          "max": 248.30722439425676
+        },
+        "left_foot": {
+          "mean": 0.17205971343192603,
+          "max": 0.3099075657641264
+        },
+        "left_hand": {
+          "mean": 2.6053342649738522,
+          "max": 36.56784038773602
+        },
+        "pelvis": {
+          "mean": 0.6875843510333913,
+          "max": 3.1981266153335604
+        },
+        "right_foot": {
+          "mean": 0.1886890695083852,
+          "max": 0.7088123520204356
+        },
+        "right_hand": {
+          "mean": 2.0812297618594955,
+          "max": 21.094483553273413
+        }
+      },
+      "joint_limit_hits": 138,
+      "max_joint_speed_rad_s": 10.0
+    },
+    "squat_02": {
+      "raw_sha256": "c50086f9e0e2e72c574e6090a301ce78876763882e89b87e854a502c5eb931e8",
+      "label": "squat",
+      "operator": "SAM",
+      "frames": 1500,
+      "ik_error_mm": {
+        "head": {
+          "mean": 105.05995967613583,
+          "max": 320.75422285188944
+        },
+        "left_foot": {
+          "mean": 0.6515940693803498,
+          "max": 12.775996073662297
+        },
+        "left_hand": {
+          "mean": 25.74585814615176,
+          "max": 141.44858124849836
+        },
+        "pelvis": {
+          "mean": 2.5822757504375384,
+          "max": 19.64529480385022
+        },
+        "right_foot": {
+          "mean": 0.8456788828394268,
+          "max": 11.325426279120924
+        },
+        "right_hand": {
+          "mean": 27.323354027152114,
+          "max": 138.23608666115308
+        }
+      },
+      "joint_limit_hits": 431,
+      "max_joint_speed_rad_s": 10.000000000000004
+    },
+    "squat_04": {
+      "raw_sha256": "4dd3b47c58a51b4ba50eb10b25f804245ff99e7210d698aed391ba419fe396ed",
+      "label": "squat",
+      "operator": "SAM",
+      "frames": 1500,
+      "ik_error_mm": {
+        "head": {
+          "mean": 129.572475283542,
+          "max": 303.90236493605914
+        },
+        "left_foot": {
+          "mean": 0.18226901628568187,
+          "max": 1.0449437800054384
+        },
+        "left_hand": {
+          "mean": 17.588984618745016,
+          "max": 117.38875083555664
+        },
+        "pelvis": {
+          "mean": 2.3497933247990646,
+          "max": 10.588378648825472
+        },
+        "right_foot": {
+          "mean": 0.19063564274970698,
+          "max": 1.6925161434942866
+        },
+        "right_hand": {
+          "mean": 23.153480308018665,
+          "max": 147.88685416810006
+        }
+      },
+      "joint_limit_hits": 173,
+      "max_joint_speed_rad_s": 7.737296261555182
+    },
+    "squat_05": {
+      "raw_sha256": "e8f077ef8d52501d12d9c5b79ba51f74e7c1c3d1af4b12a8faf520e94c868aa4",
+      "label": "squat",
+      "operator": "SAM",
+      "frames": 1500,
+      "ik_error_mm": {
+        "head": {
+          "mean": 132.53056622962032,
+          "max": 322.90078307764134
+        },
+        "left_foot": {
+          "mean": 0.24767195606311904,
+          "max": 3.43287509871098
+        },
+        "left_hand": {
+          "mean": 26.115613412873746,
+          "max": 171.51625412236507
+        },
+        "pelvis": {
+          "mean": 3.357905635667105,
+          "max": 17.916707343783585
+        },
+        "right_foot": {
+          "mean": 0.22785380504053734,
+          "max": 2.9993575899436355
+        },
+        "right_hand": {
+          "mean": 33.36081891294295,
+          "max": 200.86372180669133
+        }
+      },
+      "joint_limit_hits": 357,
+      "max_joint_speed_rad_s": 10.000000000000009
+    }
+  },
+  "failed": {}
+}

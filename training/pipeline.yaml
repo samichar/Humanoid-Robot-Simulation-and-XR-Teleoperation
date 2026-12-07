@@ -1,23 +1,59 @@
-# Dataset preparation config (version this file; its hash is stored in the manifest).
-# Paths are relative to training/.
+# Dataset preparation configuration
 dataset_version: v2
-raw_dir: ../xr_data/data/raw          # src/record.py output (<id>.npz + <id>.json)
-out_dir: data                         # writes data/<dataset_version>/<id>.npz + manifest.json
-splits_file: data/splits.json         # written ONCE by --freeze
+raw_dir: ../xr_data/data/raw
+out_dir: data
+splits_file: data/splits.json
 
-# Recordings to include (raw file stems). EDIT after the new recordings exist.
-# Calibration, 50 Hz resampling, filtering and retargeting are done by simulation/retarget.py
-# (settings documented in simulation/README.md); this script only runs it and versions the output.
 recordings:
-  - neutral_final
-  - arm_wave_raise
-  - leg_raise
+  - still_01
+  - still_02
+  - still_03
+  - still_04
+  - still_05
+  - left_arm_raise_01
+  - left_arm_raise_03
+  - left_arm_raise_04
+  - left_arm_raise_05
+  - right_arm_raise_01
+  - right_arm_raise_02
+  - right_arm_raise_03
+  - right_arm_raise_04
+  - right_arm_raise_05
+  - both_arms_01
+  - both_arms_03
+  - both_arms_04
+  - both_arms_05
+  - squat_01
+  - squat_02
+  - squat_04
+  - squat_05
 
-# Split by whole recording (never by window) to avoid leakage. "stand" is the built-in
-# 10 s stand-keyframe clip and may appear in train only.
-# test_perturbed = the test_nominal clips run under the perturbation conditions in eval.yaml.
-# EXAMPLE ONLY: one take per motion cannot be split properly. Replace with the v2 takes.
 splits:
-  train: [stand, neutral_final, arm_wave_raise]
-  val: [leg_raise]
-  test_nominal: []
+  train:
+    - stand
+    - still_01
+    - still_02
+    - still_03
+    - left_arm_raise_01
+    - left_arm_raise_03
+    - right_arm_raise_01
+    - right_arm_raise_02
+    - right_arm_raise_03
+    - both_arms_01
+    - both_arms_03
+    - squat_01
+    - squat_02
+
+  val:
+    - still_04
+    - left_arm_raise_04
+    - right_arm_raise_04
+    - both_arms_04
+    - squat_04
+
+  test_nominal:
+    - still_05
+    - left_arm_raise_05
+    - right_arm_raise_05
+    - both_arms_05
+    - squat_05
