@@ -4,6 +4,7 @@ r"""Live XR teleoperation of the G1 in MuJoCo, with a safety layer (Milestone 2,
     python live.py --source file --recording ..\xr_data\data\raw\squat_04.npz   # recorded input, same pipeline
     python live.py --source file --recording ... --inject dropout:tracker_1:8:1.0  # test the safety layer
     python live.py --source mock --sequence arm_raise                # synthetic motion, no hardware
+    python live.py --source openvr --upper-body                      # headset + controllers only, no trackers
     (macOS: use mjpython instead of python whenever the viewer is open)
 
 Pipeline, every 20 ms (50 Hz):
@@ -66,6 +67,8 @@ class LiveTeleop:
         self.role = {d["name"]: d["role"] for d in self.src.src.devs} if hasattr(self.src, "src") else \
                     {d["name"]: d["role"] for d in self.src.devs}
         self.injections = parse_injections(a.inject)
+        # --upper-body: headset + controllers only; pelvis and feet are pinned to the standing pose
+        self.active = ["head", "left_hand", "right_hand"] if a.upper_body else list(SEGMENTS)
         M = rt.build_model(SEGMENTS)                         # G1 + IK sites + target markers
         self.M = M
         self.sim, self.ik, self.scratch = mujoco.MjData(M), mujoco.MjData(M), mujoco.MjData(M)
@@ -75,6 +78,10 @@ class LiveTeleop:
         rt.soft_knee_stand(M, self.ik)
         self.q_stand = self.ik.qpos.copy()
         self.sites = {s: mujoco.mj_name2id(M, mujoco.mjtObj.mjOBJ_SITE, f"ik_{s}") for s in SEGMENTS}
+        self.fixed = {}                                      # standing-pose targets for segments not tracked
+        for s in SEGMENTS:
+            p, Rm = rt.site_pose(M, self.ik, self.sites[s])
+            self.fixed[s] = (p, R.from_matrix(Rm))
         self.mocap = {s: M.body_mocapid[mujoco.mj_name2id(M, mujoco.mjtObj.mjOBJ_BODY, f"target_{s}")]
                       for s in SEGMENTS}
         jids = M.actuator_trnid[:, 0]
@@ -94,7 +101,7 @@ class LiveTeleop:
         self.reset_robot()
         # state
         self.state, self.state_since, self.reason = "CALIBRATE", 0.0, "start"
-        self.cal_buf = {s: [] for s in SEGMENTS}
+        self.cal_buf = {s: [] for s in self.active}
         self.cal = None; self.off = None
         self.last_good = {}; self.last_valid_t = {}; self.filt = {}
         self.healthy_since = None; self.blend_from = None; self.blend_t0 = None
@@ -135,7 +142,7 @@ class LiveTeleop:
         if new == "HOLD":
             self.q_frozen = self.q_ref.copy(); self.healthy_since = None
         if new == "CALIBRATE":
-            self.cal_buf = {s: [] for s in SEGMENTS}
+            self.cal_buf = {s: [] for s in self.active}
 
     # ------------------------------------------------------------------ input
     def read_inputs(self, now):
@@ -146,7 +153,7 @@ class LiveTeleop:
         problems = []
         for name, (p, q, ok, conf) in raw.items():
             s = self.role.get(name)
-            if s not in SEGMENTS:
+            if s not in self.active:
                 continue
             if ok:
                 pm = steam_pos_to_mj(p); qm = steam_quat_to_mj(np.asarray(q)[[1, 2, 3, 0]])
@@ -157,7 +164,7 @@ class LiveTeleop:
                 else:
                     seg[s] = (pm, qm)
                     self.last_good[s] = (pm, qm); self.last_valid_t[s] = now
-        for s in SEGMENTS:
+        for s in self.active:
             if now - self.last_valid_t.get(s, -1e9) > STALE_S:
                 problems.append(f"{s} lost ({'never seen' if s not in self.last_valid_t else 'stale'})")
         if age > MAX_LATENCY_S:
@@ -170,11 +177,19 @@ class LiveTeleop:
         for s, buf in self.cal_buf.items():
             P = np.array([b[0] for b in buf]); Q = np.array([b[1] for b in buf])
             rec[s] = {"t": np.zeros(len(P)), "p": P, "q": Q, "valid": np.ones(len(P), bool)}
-        self.cal = rp.calibrate(rec, robot_pelvis_z=float(self.q_stand[2]))
-        rp.apply_calibration(rec, self.cal)
         d = mujoco.MjData(self.M); d.qpos[:] = self.q_stand; mujoco.mj_kinematics(self.M, d)
+        if "pelvis" in rec:
+            self.cal = rp.calibrate(rec, robot_pelvis_z=float(self.q_stand[2]))
+        else:                                                # upper body only: origin and scale from the head
+            fwd = R.from_quat(rec["head"]["q"]).apply([1, 0, 0]).mean(axis=0)
+            ph = rec["head"]["p"]
+            head_robot_z = rt.site_pose(self.M, d, self.sites["head"])[0][2]
+            self.cal = {"yaw_rad": float(np.arctan2(fwd[1], fwd[0])),
+                        "origin_m": [float(ph[:, 0].mean()), float(ph[:, 1].mean()), 0.0], "floor_m": 0.0,
+                        "scale": float(head_robot_z / ph[:, 2].mean()), "mode": "upper_body (head-based)"}
+        rp.apply_calibration(rec, self.cal)
         self.off = {}
-        for s in SEGMENTS:
+        for s in rec:
             p_r, R_r = rt.site_pose(self.M, d, self.sites[s])
             q_h = R.from_quat(rec[s]["q"]).mean()
             self.off[s] = {"dp": p_r - rec[s]["p"].mean(axis=0), "dR": q_h.inv() * R.from_matrix(R_r)}
@@ -253,7 +268,9 @@ class LiveTeleop:
         if self.state == "ACTIVE" and self.cal is not None:
             targets = {}
             for s in SEGMENTS:
-                if s in seg:
+                if s not in self.active:
+                    targets[s] = self.fixed[s]               # not tracked: pinned to the standing pose
+                elif s in seg:
                     p, Rc = self.to_targets(s, *seg[s])
                     targets[s] = (p, Rc)
                 elif s in self.filt:
@@ -422,6 +439,8 @@ if __name__ == "__main__":
     ap.add_argument("--headless", action="store_true", help="no viewer (for scripted tests)")
     ap.add_argument("--no-balance", action="store_true", help="send the IK pose straight to the servos")
     ap.add_argument("--max-correction", type=float, default=0.5, help="balance correction limit (rad)")
+    ap.add_argument("--upper-body", action="store_true",
+                    help="headset + controllers only (no trackers): legs and pelvis stay in the standing pose")
     ap.add_argument("--save-raw", metavar="ID", help="also save the input stream as xr_data/data/raw/<ID>.npz/.json")
     ap.add_argument("--sequence-label", help="motion label stored with --save-raw (e.g. squat)")
     ap.add_argument("--operator", default="unknown", help="operator name stored with --save-raw")
