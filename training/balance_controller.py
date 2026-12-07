@@ -5,7 +5,8 @@ It produces the same output as the policy: a correction added to the retargeted 
 so it drops into G1ImitationEnv, evaluate.py and play.py unchanged.
 
 Every 20 ms it does three things:
-  1. Support planning: choose where the center of mass (CoM) should be. Both feet planted ->
+  1. Support planning: choose where the center of mass (CoM) should be. A reference foot counts as
+     lifted when it is more than lift_height above the other foot. Both feet planted ->
      midpoint of the two foot centers (35 mm ahead of the ankles: the G1 foot extends 50 mm behind
      and 120 mm in front of the ankle). One reference foot lifting now or within `lookahead_s` -> over the
      other (stance) foot, so the weight shifts BEFORE the leg lifts.
@@ -40,12 +41,14 @@ FOOT_CENTER = np.array([0.035, 0.0, 0.0])
 class BalanceController:
     def __init__(self, env, kp_com=0.3, kd_com=0.05, kp_ori=0.5, kd_ori=0.05, leak=1.0, feet_weight=10.0,
                  damping=0.02, lift_height=0.03, lookahead_s=0.6, use_com=False, use_ori=False,
-                 use_ff=True, ff_iters=3):
+                 use_ff=True, ff_iters=3, max_correction=0.5, flat_feet=True, waist_weight=0.3):
         self.env = env.unwrapped
         m = self.env.model
         self.p = dict(kp_com=kp_com, kd_com=kd_com, kp_ori=kp_ori, kd_ori=kd_ori, leak=leak, feet_weight=feet_weight,
                       damping=damping, lift_height=lift_height, use_com=use_com, use_ori=use_ori,
-                      use_ff=use_ff, ff_iters=ff_iters)
+                      use_ff=use_ff, ff_iters=ff_iters, flat_feet=flat_feet, waist_weight=waist_weight)
+        # The controller sets the correction range of its own env (the policy's is fixed at 0.25 rad).
+        self.env.action_scale = float(max_correction)
         self.dt = 1.0 / self.env.metadata["render_fps"]
         self.lookahead = int(round(lookahead_s * self.env.metadata["render_fps"]))
         self.feet = [mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, b) for b in FEET]
@@ -70,7 +73,22 @@ class BalanceController:
         self._prepare_clip()
         if self.p["use_ff"]:
             e.data.qpos[7 + self.bal_act] += e.clip["balance_ff"][e.k]
-            mujoco.mj_forward(e.model, e.data)
+            e.data.qpos[3:7] = e.clip["balance_root"][e.k][3:7]   # pelvis orientation that keeps the feet flat
+        # put the lowest supporting foot exactly on the floor (retargeted starts can float or sink)
+        mujoco.mj_kinematics(e.model, e.data)
+        w = self._support_weights()
+        foot_z = e.data.xpos[self.feet, 2]
+        planted = self._stand_foot_z()
+        sup = [i for i in range(2) if w[i] > 0]
+        e.data.qpos[2] -= min(foot_z[i] - planted[i] for i in sup)
+        e.data.qvel[:] = 0.0
+        mujoco.mj_forward(e.model, e.data)
+
+    def _stand_foot_z(self):
+        m = self.env.model; d = mujoco.MjData(m)
+        d.qpos[:] = self.env.q_stand_full
+        mujoco.mj_kinematics(m, d)
+        return d.xpos[self.feet, 2].copy()
 
     def _prepare_clip(self):
         e = self.env
@@ -85,10 +103,10 @@ class BalanceController:
         c = clip if clip is not None else self.env.clip
         k = self.env.k if k is None else k
         n = len(c["qpos"])
-        z0 = c["foot_z"].min(axis=0)                   # planted foot height = lowest height in the clip
         lifted = np.zeros(2, bool)
         for j in (k, min(k + self.lookahead, n - 1)):
-            lifted |= c["foot_z"][j] > z0 + self.p["lift_height"]
+            z = c["foot_z"][j]                        # a foot is lifted if it is clearly above the OTHER foot
+            lifted |= (z - z[::-1]) > self.p["lift_height"]   # (robust to the whole reference floating or sinking)
         if lifted.all() or not lifted.any():
             return np.array([0.5, 0.5])
         return np.where(lifted, 0.0, 1.0)
@@ -101,13 +119,17 @@ class BalanceController:
         d = mujoco.MjData(m)
         n = len(clip["qpos"])
         out = np.zeros((n, len(self.bal_act)))
+        roots = np.zeros((n, 7))
         corr = np.zeros(len(self.bal_act))
         lim = self.env.action_scale
+        self.planted_z = self._stand_foot_z()        # ankle height when the foot is flat on the floor
         for k in range(n):
             w = self._support_weights(k, clip)
-            corr = _feedforward_frame(self, m, d, clip["qpos"][k], w, corr, self.p["ff_iters"], 0.05)
+            iters = 30 if k == 0 else self.p["ff_iters"]          # first frame has no warm start
+            corr = _feedforward_frame(self, m, d, clip["qpos"][k], w, corr, iters, 0.05)
             corr = np.clip(corr, -lim, lim)
-            out[k] = corr
+            out[k] = corr; roots[k] = self._last_root
+        clip["balance_root"] = roots
         return out
 
     # -------------------------------------------------------------- control law
@@ -171,12 +193,19 @@ def _feedforward_frame(self_, m, d, qpos, w, corr, iters, damping):
     over the feet. Solves for leg + waist joint corrections that put the CoM over the support center;
     waist motion is penalized so the legs do most of the work."""
     cols = np.concatenate([np.arange(6), self_.bal_dof])    # floating base + leg/waist joints
-    scale = np.ones(len(cols)); scale[6:][self_.is_waist] = 0.3
+    scale = np.ones(len(cols)); scale[6:][self_.is_waist] = self_.p["waist_weight"]
     ia = 7 + self_.bal_act                                    # qpos index of each balance joint
     Jc = np.zeros((3, m.nv)); Jp = np.zeros((3, m.nv)); Jr = np.zeros((3, m.nv))
     d.qpos[:] = qpos
     mujoco.mj_kinematics(m, d)
     foot_pose = [(d.xpos[f].copy(), d.xmat[f].copy()) for f in self_.feet]
+    if self_.p["flat_feet"]:                    # support feet flat on the floor: keep reference yaw and x/y only
+        flat = []
+        for (p0, R0), z0 in zip(foot_pose, self_.planted_z):
+            R = R0.reshape(3, 3); yaw = np.arctan2(R[1, 0], R[0, 0])
+            Rf = np.array([[np.cos(yaw), -np.sin(yaw), 0], [np.sin(yaw), np.cos(yaw), 0], [0, 0, 1]])
+            flat.append((np.array([p0[0], p0[1], z0]), Rf.reshape(9)))
+        foot_pose = flat
     q = qpos.copy(); q[ia] = qpos[ia] + corr
     for _ in range(iters):
         d.qpos[:] = q
@@ -189,7 +218,7 @@ def _feedforward_frame(self_, m, d, qpos, w, corr, iters, damping):
             if wi > 0:                                        # supporting foot: keep its reference pose
                 mujoco.mj_jacBody(m, d, Jp, Jr, f)
                 rerr = np.zeros(3); qa = np.zeros(4); qb = np.zeros(4)
-                mujoco.mju_mat2Quat(qa, R0.reshape(9)); mujoco.mju_mat2Quat(qb, d.xmat[f])
+                mujoco.mju_mat2Quat(qa, np.asarray(R0).reshape(9)); mujoco.mju_mat2Quat(qb, d.xmat[f])
                 mujoco.mju_subQuat(rerr, qa, qb)
                 rows += [10 * Jp[:, cols], 10 * Jr[:, cols]]
                 err += [10 * (p0 - d.xpos[f]), 10 * (d.xmat[f].reshape(3, 3) @ rerr)]
@@ -197,6 +226,7 @@ def _feedforward_frame(self_, m, d, qpos, w, corr, iters, damping):
         dx = scale * (J.T @ np.linalg.solve(J @ J.T + damping ** 2 * np.eye(len(v)), v))
         dq = np.zeros(m.nv); dq[cols] = dx
         mujoco.mj_integratePos(m, q, dq, 1.0)
+    self_._last_root = q[:7].copy()                         # pelvis pose that goes with this balanced frame
     return q[ia] - qpos[ia]
 
 
