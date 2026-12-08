@@ -12,7 +12,10 @@ policies:
   zero: zero
   balance: balance
   balance_com_fb: "balance:use_com=True"
-  # ppo_seed0: runs/seed_0/best
+  ppo_seed0: runs/seed_0/best
+  ppo_seed1: runs/seed_1/best
+  ppo_seed2: runs/seed_2/best
+
 
 # Conditions. {} = nominal. Keys are documented at the top of g1_imitation_env.py.
 # Note: a 0.5 m/s push knocked over every configuration we tried (it needs a recovery step).

@@ -1,0 +1,80 @@
+{
+  "eval_config": {
+    "split": "test_nominal",
+    "test_seeds": [
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119
+    ],
+    "policies": {
+      "zero": "zero",
+      "balance": "balance",
+      "balance_com_fb": "balance:use_com=True",
+      "ppo_seed0": "runs/seed_0/best",
+      "ppo_seed1": "runs/seed_1/best",
+      "ppo_seed2": "runs/seed_2/best"
+    },
+    "conditions": {
+      "nominal": {},
+      "tracking_gaps": {
+        "gap_interval_s": [
+          2.0,
+          4.0
+        ],
+        "gap_len_s": 0.3
+      },
+      "pushes": {
+        "push_interval_s": [
+          2.0,
+          4.0
+        ],
+        "push_vel": 0.2
+      },
+      "input_delay": {
+        "ref_delay_steps": 5
+      },
+      "input_noise": {
+        "ref_noise_std": 0.02
+      }
+    }
+  },
+  "seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119
+  ]
+}

@@ -1,0 +1,36 @@
+action_mode: residual
+action_scale: 0.25
+activation: elu
+batch_size: 2048
+checkpoint_rule: max val success_rate; ties -> lowest val tracking_error
+clip_range: 0.2
+dataset_dir: data
+device: cpu
+ent_coef: 0.0
+env_factory: env_factory:make_env
+episode_steps: 500
+eval_freq_steps: 500000
+gae_lambda: 0.95
+gamma: 0.99
+learning_rate: 0.0003
+log_std_init: -2.0
+lr_schedule: linear
+max_grad_norm: 1.0
+n_envs: 8
+n_epochs: 5
+n_steps: 256
+n_val_episodes: 20
+net_arch:
+- 512
+- 256
+- 128
+out_dir: runs
+randomize: true
+seed: 2
+seeds:
+- 0
+- 1
+- 2
+splits_file: data/splits.json
+target_kl: 0.03
+total_timesteps: 20000000

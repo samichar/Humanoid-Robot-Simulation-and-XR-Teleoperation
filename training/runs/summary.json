@@ -1,0 +1,24 @@
+{
+  "per_seed_best": {
+    "0": {
+      "env_steps": 1000000.0,
+      "val_success_rate": 0.9,
+      "val_fall_rate": 0.05,
+      "val_tracking_error": 0.0182933536280074
+    },
+    "1": {
+      "env_steps": 12500000.0,
+      "val_success_rate": 0.9,
+      "val_fall_rate": 0.1,
+      "val_tracking_error": 0.013248605167999
+    },
+    "2": {
+      "env_steps": 18500000.0,
+      "val_success_rate": 0.9,
+      "val_fall_rate": 0.05,
+      "val_tracking_error": 0.0142895311034206
+    }
+  },
+  "selected_seed": "1",
+  "rule": "max val success, tie -> min val tracking error"
+}
