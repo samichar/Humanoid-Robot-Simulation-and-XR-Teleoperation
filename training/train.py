@@ -1,13 +1,3 @@
-"""PPO training across seeds with validation-based checkpoint selection.
-
-  python train.py              # all seeds in train.yaml
-  python train.py --seed 0     # one seed
-
-Per seed writes runs/seed_<k>/{metrics.csv, best.zip, best_vecnormalize.pkl, last.zip,
-last_vecnormalize.pkl, config.yaml}. A model must always be loaded with its vecnormalize file.
-metrics.csv rows (every eval_freq_steps): env_steps, train_return, val_return, val_success_rate,
-val_fall_rate, val_tracking_error, is_best. The final test split is NEVER touched here.
-"""
 import argparse, csv, importlib, shutil
 from pathlib import Path
 import numpy as np
