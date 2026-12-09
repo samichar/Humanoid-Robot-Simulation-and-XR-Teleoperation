@@ -1,11 +1,3 @@
-"""Environment contract used by train.py and evaluate.py.
-
-make_env(split, seed, cfg) returns the G1 imitation env (g1_imitation_env.py) for one split:
-  * clips come from the frozen splits file (data/splits.json) and data/<dataset_version>/<id>.npz
-  * "train" gets domain randomization; every other split runs nominal unless cfg["perturb"] is set
-  * on episode end, info contains: fell, success, tracking_error (m, keypoint error),
-    joint_rms_rad, effort, ep_len, plus all ep_* fields from the env
-"""
 import json
 from pathlib import Path
 import gymnasium as gym
