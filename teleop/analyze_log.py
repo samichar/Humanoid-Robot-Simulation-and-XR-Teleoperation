@@ -1,10 +1,3 @@
-r"""Summarize a live.py log for the report: latency, command rate, time per state, every state change,
-and a timeline figure (state, pelvis height/tilt, latency).
-
-    python analyze_log.py logs/live_20261207_113152.csv
-    python analyze_log.py              (newest log)
-Writes <log>_timeline.png next to the log.
-"""
 import argparse, glob, json, os
 from pathlib import Path
 import pandas as pd
