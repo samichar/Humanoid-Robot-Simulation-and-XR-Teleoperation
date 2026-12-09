@@ -1,14 +1,3 @@
-r"""Watch the G1 track a clip in the MuJoCo viewer, with physics, with or without a trained policy.
-
-Run from training\ with the venv active:
-    python play.py --clip arm_wave_raise                          # no policy: reference straight to the servos
-    python play.py --clip arm_wave_raise --policy balance         # model-based balance controller
-    python play.py --clip arm_wave_raise --policy runs/seed_0/best # trained policy
-    python play.py --clip arm_wave_raise --policy runs/seed_0/best --condition pushes   # a condition from eval.yaml
-
---clip accepts a recording id (makes the reference with retarget.py if needed), a retarget .npz
-path, or "stand". The episode restarts after a fall or at the end of the clip; close the window to quit.
-"""
 import argparse, sys, time
 from argparse import Namespace
 from pathlib import Path
@@ -27,7 +16,7 @@ def find_clip(clip):
     for p in sorted((HERE / "data").glob(f"*/{clip}.npz")) + [ROOT / "results" / f"retarget_{clip}.npz"]:
         if p.exists():
             return str(p)
-    raw = ROOT / "xr_data" / "data" / "raw" / f"{clip}.npz"       # not retargeted yet: do it now
+    raw = ROOT / "xr_data" / "data" / "raw" / f"{clip}.npz"     
     if not raw.exists():
         sys.exit(f"no clip or raw recording named '{clip}'")
     sys.path.insert(0, str(ROOT / "simulation"))
