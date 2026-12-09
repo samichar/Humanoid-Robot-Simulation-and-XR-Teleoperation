@@ -1,32 +1,3 @@
-r"""Live XR teleoperation of the G1 in MuJoCo, with a safety layer (Milestone 2, Task 3).
-
-    python live.py --source openvr                                   # live: SteamVR (Windows PC only)
-    python live.py --source file --recording ..\xr_data\data\raw\squat_04.npz   # recorded input, same pipeline
-    python live.py --source file --recording ... --inject dropout:tracker_1:8:1.0  # test the safety layer
-    python live.py --source mock --sequence arm_raise                # synthetic motion, no hardware
-    python live.py --source openvr --upper-body                      # headset + controllers only, no trackers
-    (macOS: use mjpython instead of python whenever the viewer is open)
-
-Pipeline, every 20 ms (50 Hz):
-    poll poses -> input checks (valid / stale / jump / latency) -> SteamVR->MuJoCo axes (common/frames.py)
-    -> calibration (neutral pose, first 1.5 s) -> causal low-pass filter -> whole-body IK (retarget.ik_step)
-    -> balance correction (balance_controller, one frame at a time) -> command limits -> MuJoCo, 10 x 2 ms
-
-Safety state machine:
-    WAIT       (live) robot stands until key C is pressed       -> COUNTDOWN
-    COUNTDOWN  3 s to get into the neutral pose                 -> CALIBRATE
-    CALIBRATE  hold still 1.5 s; neutral pose captured (retries if anyone moved) -> ACTIVE
-    ACTIVE     robot follows the operator                       -> HOLD / FALLEN / ESTOP
-    HOLD       input stale, invalid, jumping or too late: reference frozen at the last good pose, robot
-               keeps balancing; after 0.5 s of good input it blends back over 0.5 s -> ACTIVE
-    FALLEN     pelvis too low / tilted / body on floor: 1 s pause, robot reset to standing -> HOLD
-    ESTOP      key E in the viewer (or controller menu button, live): command frozen, stays until key R -> HOLD
-Keys (viewer window focused): E = e-stop, R = clear e-stop, C = recalibrate, P = push (test), Q/Esc = quit
-
-Add --save-raw <id> to also save the live input as a normal recording (xr_data/data/raw/<id>.npz/.json).
-Outputs logs/live_<time>.csv (one row per tick), logs/live_<time>_events.jsonl (state changes and reasons),
-logs/live_<time>_summary.json. Summarize with: python analyze_log.py logs/live_<time>.csv
-"""
 import argparse, csv, json, sys, time
 from pathlib import Path
 from types import SimpleNamespace
@@ -47,20 +18,20 @@ from sources import make_source, parse_injections
 
 DT = 1.0 / CONTROL_HZ
 SEGMENTS = ["head", "left_foot", "left_hand", "pelvis", "right_foot", "right_hand"]
-# safety thresholds (report these)
-STALE_S = 0.10          # a segment with no valid sample for this long is stale
-MAX_JUMP_M = 0.25       # position change in one 20 ms tick that is treated as a glitch (12.5 m/s)
-MAX_LATENCY_S = 0.15    # pose age at command time above this -> HOLD
-RECOVER_S = 0.5         # healthy input needed before leaving HOLD
-BLEND_S = 0.5           # blend from the frozen pose back to live
-COUNTDOWN_S = 3.0       # after pressing C: time to get into the neutral pose before capture starts
-STILL_M = 0.03          # max position spread (std) of any device during the 1.5 s neutral capture
+# safety thresholds
+STALE_S = 0.10         
+MAX_JUMP_M = 0.25       
+MAX_LATENCY_S = 0.15   
+RECOVER_S = 0.5       
+BLEND_S = 0.5         
+COUNTDOWN_S = 3.0       
+STILL_M = 0.03         
 FALL_Z, FALL_TILT_DEG = 0.40, 60.0
 RESET_PAUSE_S = 1.0
-FILTER_HZ = 5.0         # causal first-order low-pass on targets (adds ~1/(2*pi*fc) = 32 ms of lag)
-MAX_JOINT_SPEED = 10.0  # rad/s limit on the commanded joint targets
-MAX_HAND_REACH = 0.85   # m, hand targets are kept within this distance of the pelvis target
-LIFT_M = 0.03           # a reference foot this much above the other foot is treated as lifted
+FILTER_HZ = 5.0         
+MAX_JOINT_SPEED = 10.0 
+MAX_HAND_REACH = 0.85  
+LIFT_M = 0.03          
 
 
 class LiveTeleop:
@@ -99,7 +70,6 @@ class LiveTeleop:
         self.floor = mujoco.mj_name2id(M, mujoco.mjtObj.mjOBJ_GEOM, "floor")
         self.feet_ids = [mujoco.mj_name2id(M, mujoco.mjtObj.mjOBJ_BODY, b)
                          for b in ("left_ankle_roll_link", "right_ankle_roll_link")]
-        # balance controller, used one frame at a time (no look-ahead is possible live)
         shim = SimpleNamespace(model=M, data=self.sim, metadata={"render_fps": CONTROL_HZ},
                                action_scale=a.max_correction, q_stand_full=self.q_key, clip=None)
         shim.unwrapped = shim
