@@ -1,21 +1,3 @@
-"""Pose sources for the live loop. All return the same thing as xr_data/src/devices.py:
-
-    poll() -> {device_name: (pos_xyz [m, SteamVR axes], quat_wxyz [SteamVR axes], valid, confidence)}
-    sample_time() -> time (s, source clock) the returned poses were measured
-    now() -> current time on the source clock
-
-  OpenVRSource / MockSource : xr_data/src/devices.py (live hardware / synthetic motion)
-  FileReplaySource          : streams a recorded <id>.npz in real time through the SAME pipeline,
-                              with optional fault injection for testing the safety layer.
-
-Fault injection spec (repeatable --inject):
-  dropout:<device>:<start_s>:<len_s>     device reports invalid (tracking loss)
-  freeze:<start_s>:<len_s>               every device keeps returning the same old sample (stale stream)
-  delay:<start_s>:<len_s>:<delay_s>      samples arrive delay_s late (excessive latency)
-  jump:<device>:<start_s>:<offset_m>     one-tick position glitch of offset_m on a device
-  push:<start_s>:<vel_mps>               (handled by live.py) pelvis velocity kick in the simulator
-  estop:<start_s>[:<clear_s>]            (handled by live.py) emergency stop, optionally cleared later
-"""
 import json, sys, time
 from pathlib import Path
 import numpy as np
