@@ -1,36 +1,3 @@
-r"""Gymnasium environment: the G1 imitates retargeted XR motion clips while staying balanced.
-
-Reference clips are the outputs of simulation/retarget.py (results/retarget_<id>.npz,
-key "qpos", 50 Hz). The built-in clip name "stand" is the G1 stand keyframe held for 10 s.
-
-Control loop (one env.step = one 50 Hz control step = 10 physics steps at 500 Hz):
-    obs_k  -> policy -> a_k in [-1, 1]^29
-    ctrl   = q_cmd[k+1] + action_scale * a_k      (action_mode="residual", default)
-           = q_stand    + action_scale * a_k      (action_mode="absolute", for the ablation)
-    MuJoCo position servos (kp=500) turn ctrl into torque; ctrl is clipped to ctrlrange.
-
-q_ref is the TRUE reference (used for reward and metrics). q_cmd is what the policy is
-COMMANDED, i.e. the reference after input perturbations (noise, delay, tracking gaps).
-With no perturbations, q_cmd == q_ref.
-
-Observation (float32), in this order:
-    joint pos - stand pose (29), joint vel * 0.05 (29), pelvis angular vel, local (3) * 0.25,
-    gravity in pelvis frame (3), pelvis linear vel, local (3) * 0.5, pelvis height (1),
-    previous action (29),
-    for each o in ref_offsets: q_cmd[k+o] - q (29), ref pelvis height - z (1), ref gravity in pelvis frame (3)
-
-Reward (each term in [0, 1] except the smoothness penalty):
-    0.45 * exp(-2   * sum (q - q_ref)^2)              joint pose
-    0.10 * exp(-0.01* sum (dq - dq_ref)^2)            joint velocity
-    0.25 * exp(-40  * sum |p_kp - p_kp_ref|^2)        keypoints (feet, wrists, torso) in pelvis frame
-    0.20 * exp(-20*(z - z_ref)^2 - 2*ang_err^2)       pelvis height + orientation
-    - 0.005 * sum (a_k - a_{k-1})^2                   action smoothness
-
-Termination:
-    fell        pelvis z < FALL_Z, or pelvis tilted > FALL_TILT_DEG, or any non-foot body touches the floor
-    track_fail  |z - z_ref| > TRACK_FAIL_Z
-Truncation: end of clip or max_episode_steps.
-"""
 import sys
 from pathlib import Path
 import numpy as np
