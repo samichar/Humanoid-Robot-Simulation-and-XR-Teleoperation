@@ -43,7 +43,7 @@ python evaluate.py --policies zero balance balance_com_fb    :: Task 4 tables: b
 ```
 Options are passed as `balance:key=value,...`, e.g. `balance:use_ff=False,use_com=True`. All options are listed at the top of `balance_controller.py`.
 
-## 0. Install (once, from the repo root)
+## Install (once, from the repo root)
 
 ```bat
 python -m pip install -r training\requirements-training.txt
