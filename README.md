@@ -4,7 +4,7 @@ ELEG 4870V/5870V Introduction to Robotics, University of Arkansas (Cognitive Rob
 
 ## Team
 
-Samantha Jackson, Mary-Claire Ridgeway, Kaitlynn Adair, Lillian Morris
+Samantha Jackson, Mary-Claire Ridgeway, Katelynn Adair, Lillian Morris
 
 ## System Overview
 
@@ -25,7 +25,16 @@ simulation/
    retarget.py  whole-body IK: targets ──► 29 G1 joint angles
         │
         ▼
+training/
+   prepare_dataset.py   retarget all takes ──► versioned dataset + frozen splits
+   train.py             PPO policy: joint corrections that keep the G1 balanced
+   balance_controller.py  model-based balance corrections (no training)
+   evaluate.py          20 seeded trials per controller and condition
+        │
+        ▼
 MuJoCo 3.15 + Unitree G1 (MuJoCo Menagerie)
+        ▲
+teleop/live.py   live SteamVR input (or a recording) ──► same pipeline at 50 Hz, with a safety layer
 ```
 
 ## Repository layout
@@ -33,6 +42,8 @@ MuJoCo 3.15 + Unitree G1 (MuJoCo Menagerie)
 | Folder                          | Contents                                                       | README                                       |
 | ------------------------------- | -------------------------------------------------------------- | -------------------------------------------- |
 | `simulation/`                   | MuJoCo environment, smoke tests, replay, retargeting           | [simulation/README.md](simulation/README.md) |
+| `training/`                     | Dataset preparation, PPO training, balance controller, evaluation (Milestone 2) | [training/README.md](training/README.md) |
+| `teleop/`                       | Live XR teleoperation with safety layer, log analysis (Milestone 2) | [teleop/README.md](teleop/README.md) |
 | `xr_data/`                      | XR capture, processing, quality plots, recorded dataset        | [xr_data/README.md](xr_data/README.md)       |
 | `tools/`                        | Mock XR data generator with ground truth                       | [tools/README.md](tools/README.md)           |
 | `common/`                       | Shared frame and quaternion conversions                        | [common/README.md](common/README.md)         |
@@ -58,7 +69,7 @@ git submodule update --init
 py -3.13 -m venv .venv
 .venv\Scripts\activate
 python -m pip install --upgrade pip
-python -m pip install -r requirements.txt -r xr_data\requirements.txt
+python -m pip install -r requirements.txt -r xr_data\requirements.txt -r training\requirements-training.txt
 ```
 
 Clone outside OneDrive or any other synced folder. Create the venv once; **activate it in every new terminal** (`.venv\Scripts\activate`). The prompt should show `(.venv)`.
@@ -191,6 +202,41 @@ python retarget.py --recording ..\xr_data\data\raw\arm_raise_01.npz --view
 
 Retargeting reads the **raw** file because it does its own 50 Hz resampling and filtering. The processed file is for quality checks and the dataset submission.
 
+## Milestone 2: training, evaluation and live teleoperation
+
+The final milestone adds `training/` and `teleop/`. Each folder's README has the full commands; the main ones are below.
+
+**Dataset, training and evaluation (from `training\`)**
+
+```bat
+cd training
+type data\splits.json
+python train.py
+python plot_training.py
+python evaluate.py
+python play.py --clip squat_04 --policy balance
+```
+
+- The v2 dataset (22 takes) and its splits are already frozen in `data/`; do not rebuild them for normal use. `prepare_dataset.py` built them from the recordings listed in `pipeline.yaml`.
+- `train.py` trains the PPO policy for seeds 0, 1 and 2 (`--seed N` runs one seed); `plot_training.py` plots the curves across seeds.
+- `evaluate.py` runs 20 seeded trials per controller and test condition and writes `results/eval_summary.csv`.
+- `play.py` shows a take in the viewer with physics, with no correction (`--policy zero`), the balance controller (`--policy balance`), or a trained policy (`--policy runs/seed_0/best`).
+
+**Live teleoperation (from `teleop\`)**
+
+```bat
+cd ..\teleop
+python live.py --source file --recording ..\xr_data\data\raw\both_arms_01.npz
+python live.py --source openvr --pin-feet
+python analyze_log.py
+```
+
+- `--source file` streams a recording through the live pipeline; `--source openvr` uses the headset and trackers (Windows with SteamVR).
+- In the viewer: stand in the neutral pose and press **C** to calibrate, **E** for emergency stop, **R** to clear it.
+- `analyze_log.py` summarizes a run's latency and safety-state changes.
+
+On macOS, use `mjpython` instead of `python` for any command that opens the viewer. Live control needs Windows with SteamVR.
+
 ## Citations and licenses
 
 | Component                                                                                        | Use                                      | License                         |
@@ -199,3 +245,6 @@ Retargeting reads the **raw** file because it does its own 50 Hz resampling and 
 | [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie) `unitree_g1` @ `f054586` | G1 robot model                           | BSD-3-Clause (Unitree Robotics) |
 | [pyopenvr](https://github.com/cmbruns/pyopenvr) / SteamVR                                        | XR pose access                           | BSD-3-Clause                    |
 | NumPy, SciPy, pandas, Matplotlib                                                                 | Numerics, rotations, filtering, plotting | BSD / PSF-compatible            |
+| [Gymnasium](https://github.com/Farama-Foundation/Gymnasium)                                      | Training environment interface           | MIT                             |
+| [Stable-Baselines3](https://github.com/DLR-RM/stable-baselines3)                                 | PPO implementation                       | MIT                             |
+| [PyTorch](https://github.com/pytorch/pytorch)                                                    | Neural networks                          | BSD-3-Clause                    |
