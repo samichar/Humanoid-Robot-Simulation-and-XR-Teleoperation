@@ -1,31 +1,3 @@
-r"""Model-based balance controller (no learning): the alternative to the PPO policy.
-
-It produces the same output as the policy: a correction added to the retargeted joint targets
-    motor target = q_cmd[k+1] + action_scale * a
-so it drops into G1ImitationEnv, evaluate.py and play.py unchanged.
-
-Every 20 ms it does three things:
-  1. Support planning: choose where the center of mass (CoM) should be. A reference foot counts as
-     lifted when it is more than lift_height above the other foot. Both feet planted ->
-     midpoint of the two foot centers (35 mm ahead of the ankles: the G1 foot extends 50 mm behind
-     and 120 mm in front of the ankle). One reference foot lifting now or within `lookahead_s` -> over the
-     other (stance) foot, so the weight shifts BEFORE the leg lifts.
-  2. CoM feedback ("ankle/hip strategy"): desired CoM velocity = -(kp_com * error + kd_com * CoM velocity),
-     horizontal only, measured relative to the support foot.
-  3. Uprightness feedback: desired pelvis angular velocity = -(kp_ori * tilt error vs the reference + kd_ori * tilt rate).
-Both are mapped to joint-correction rates through the CoM and pelvis Jacobians relative to the support foot
-(the planted foot is treated as the fixed point, so rotations of the whole body about the foot are included),
-solved by damped least squares over the leg and waist joints only (arms keep following the operator).
-In double support a high-weight task keeps the two feet fixed relative to each other (both are on the floor).
-The rates are integrated at 50 Hz with a leak back to zero and limited to +-action_scale.
-
-Ablations: use_com=False, use_ori=False, lookahead_s=0 switch off each part.
-
-    from balance_controller import BalanceController
-    ctrl = BalanceController(env)        # env = G1ImitationEnv (or a wrapper around it)
-    obs, _ = env.reset(); ctrl.reset()
-    obs, r, term, trunc, info = env.step(ctrl(obs))
-"""
 import numpy as np
 import mujoco
 
