@@ -1,19 +1,3 @@
-r"""Task 4 test harness: every policy x every condition x 20 seeded trials on the frozen test split.
-
-    python evaluate.py                       # everything in eval.yaml
-    python evaluate.py --policies zero balance --conditions nominal pushes
-
-Outputs (results/):
-    eval_trials.csv     one row per trial (machine-readable, every metric)
-    eval_summary.csv    per policy x condition: mean and 95% CI of each metric, n trials
-    failures/<policy>_<condition>_seed<k>.npz   per-step logs of every failed trial
-                        (t, qpos, q_ref, ctrl, action, pelvis_z, z_ref, fell, track_fail) for failure analysis
-
-A trial = one episode from a seeded random start frame of a seeded random test clip, up to
-episode_steps (10 s). Metrics: success, fell, duration_s, tracking_error_m (keypoints),
-joint_rms_rad, effort, action_rate, gap_steps, pushes, policy_ms (mean inference time per step,
-the compute part of end-to-end latency) and command_rate_hz (control steps per simulated second).
-"""
 import argparse, json, time
 from pathlib import Path
 import numpy as np
