@@ -68,12 +68,12 @@ Before starting:
    ```
 2. Record each sequence. **Start every recording with 2–3 s of standing still in the neutral pose**; the simulator calibrates from it.
    ```bat
-   python src\record.py --source openvr --sequence neutral   --duration 30 --operator NAME --out data/raw/neutral_01.npz
-   python src\record.py --source openvr --sequence arm_raise --duration 45 --operator NAME --out data/raw/arm_raise_01.npz
-   python src\record.py --source openvr --sequence squat     --duration 45 --operator NAME --out data/raw/squat_01.npz
-   python src\record.py --source openvr --sequence step      --duration 45 --operator NAME --out data/raw/step_01.npz
+   python src\record.py --source openvr --sequence still          --duration 30 --operator NAME --out data/raw/still_01.npz
+   python src\record.py --source openvr --sequence left_arm_raise --duration 30 --operator NAME --out data/raw/left_arm_raise_01.npz
+   python src\record.py --source openvr --sequence both_arms      --duration 30 --operator NAME --out data/raw/both_arms_01.npz
+   python src\record.py --source openvr --sequence squat          --duration 30 --operator NAME --out data/raw/squat_01.npz
    ```
-   Always set `--sequence` and `--operator`; they are stored in the metadata.
+   Always set `--sequence` to the actual motion and `--operator` to the operator's name; they are stored in the metadata. Number repeated takes `_01` to `_05`.
 3. Process and check each recording:
    ```bat
    python src\process.py data/raw/arm_raise_01.npz data/processed/arm_raise_01_50hz.npz
@@ -91,6 +91,16 @@ Without hardware, use `--source mock` (optionally `--mock-disconnect 5 1.0` to i
 | `record.py` | `--source mock\|openvr`, `--sequence`, `--duration` (s), `--rate` (Hz, default 90), `--operator`, `--devices`, `--calib`, `--out` |
 | `process.py` | `--rate` (Hz, default 50), `--max-gap` (s, default 0.1), `--cutoff` (Hz, default 8; 0 disables) |
 | `plot_quality.py` | `--outdir`, `--gap-factor` (default 1.5) |
+
+## Recorded dataset
+
+`data/raw/` holds every recording made for the project.
+
+- **Final dataset (Milestone 2):** 35 takes, 5 of each motion, 30 s each, labeled with their motion and operator: `still_01`–`05`, `left_arm_raise_01`–`05`, `right_arm_raise_01`–`05`, `both_arms_01`–`05`, `left_leg_raise_01`–`05`, `right_leg_raise_01`–`05`, `squat_01`–`05`. 22 of them were accepted into the training dataset; the list and the frozen train/validation/test splits are in `training/pipeline.yaml` and `training/data/splits.json`. Leg raises and takes with poor retargeting were excluded.
+- **Live session:** `live_arms_01`, saved by `teleop/live.py --save-raw`.
+- **Midterm recordings:** `neutral_*`, `arm_wave_raise`, `leg_raise`, `foottest_01`, `mock_arm_raise_01`. These were not used for final training; their metadata predates per-take motion and operator labels.
+
+Quality plots for each recording are written to `plots/` by `plot_quality.py`.
 
 ## Data format
 
