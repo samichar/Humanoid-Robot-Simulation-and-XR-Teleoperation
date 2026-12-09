@@ -1,6 +1,3 @@
-"""Mean +/- std across seeds of validation metrics vs environment steps -> plots/training_curves.png
-and runs/summary.json (best-checkpoint validation metrics per seed + the selected seed).
-Run from training/:  python plot_training.py            (or --runs-dir runs_smoke)"""
 import glob, json
 from pathlib import Path
 import numpy as np, pandas as pd
