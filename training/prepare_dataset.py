@@ -1,16 +1,3 @@
-r"""Raw XR recordings -> versioned robot reference clips + manifest, and one-time split freezing.
-
-Runs the existing simulation/retarget.py pipeline on every recording listed in pipeline.yaml
-(calibration, SteamVR->MuJoCo frames, 50 Hz resampling, gap flagging, filtering, whole-body IK,
-joint-limit and joint-velocity clamping), then copies the result into data/<version>/ with a
-manifest of raw-file hashes, config hash, git commit and per-clip retargeting quality.
-
-    python prepare_dataset.py                  # process all recordings in pipeline.yaml
-    python prepare_dataset.py --freeze         # also write data/splits.json (refuses to overwrite)
-
-Output per clip, data/<version>/<id>.npz:  t (N,), qpos (N,36) at 50 Hz  (what the env loads)
-Raw files are never modified.
-"""
 import argparse, hashlib, json, shutil, subprocess, sys
 from argparse import Namespace
 from pathlib import Path
