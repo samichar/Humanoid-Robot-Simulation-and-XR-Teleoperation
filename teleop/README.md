@@ -1,4 +1,4 @@
-# Live XR teleoperation (Milestone 2, Task 3)
+# Live XR teleoperation
 
 The operator moves with the headset, controllers and trackers, and the G1 in MuJoCo follows in real time, with physics on, the balance controller running, and a safety layer. The same script also replays recordings through the identical pipeline, which covers the "recorded and live input" requirement, and it can save a live session as a normal recording.
 
@@ -72,29 +72,3 @@ python live.py --source file --recording ..\xr_data\data\raw\both_arms_01.npz --
 | `push:<start>:<m/s>` | shove the robot | FALLEN, then reset |
 
 Device names come from `xr_data/configs/devices.json`: `hmd`, `ctrl_left`, `ctrl_right`, `tracker_1` (pelvis), `tracker_2` (right foot), `tracker_3` (left foot).
-
-Tested here by replaying your recordings: every row above triggered and recovered as expected; standing and arm motions run without falls; `squat_04` held five squats and fell on the sixth; the loop holds 50 Hz with about 14 ms median end-to-end latency. **Not tested:** the SteamVR connection itself and the controller e-stop button, because there is no headset here.
-
-## Test plan for the team
-
-**Anyone, any computer (about 20 min)**
-1. `python live.py --source file --recording ..\xr_data\data\raw\both_arms_01.npz`: watch the robot follow the recording, then press **E** (it freezes), **R** (it recovers), and **P** (it gets pushed).
-2. Run the fault-injection command above and then `python analyze_log.py`. That figure and printout are your Task 3 safety evidence.
-3. Replay one recording per motion (standing, both arms, a squat) and keep the logs. That covers "recorded input" for standing plus 3 motions.
-
-**Person A, on the Windows PC with the headset (about 30 min)**
-1. Start SteamVR and confirm all 6 devices are green (`python ..\xr_data\src\list_devices.py`).
-2. `python live.py --source openvr`. Stand still with your arms down, looking forward, until the terminal prints `CALIBRATE -> ACTIVE`.
-3. Check directions: raise your right hand and the robot's right hand should rise; step forward and the robot should face and move forward. If a hand or direction is mirrored, stop and send the log; don't change code by guessing.
-4. Move slowly at first: arm raises, a torso turn, half squats.
-5. Test the safety layer live, and **film it for the video**: cover the pelvis tracker with your hand (expect HOLD, then recovery), press **E** then **R**, press the controller menu button (expect ESTOP; if nothing happens, use **E** and note it), press **P** (expect a fall and reset).
-6. Record one or more live sequences for the report with `--save-raw live_<motion>_01 --sequence-label <motion>`, then run `python analyze_log.py` for the latency numbers.
-
-## For the report (Task 3)
-
-- **Interface:** the XR data are a reference motion, converted to joint targets by IK. Rates: SteamVR polled at 50 Hz, policy/controller at 50 Hz, physics at 500 Hz.
-- **Transforms:** `common/frames.py` and the calibration (yaw, origin, scale, per-segment neutral offsets).
-- **Filtering:** causal 5 Hz low-pass live vs zero-phase 4 Hz offline, and the lag the causal filter adds.
-- **Interpolation:** hold-last-valid during short gaps, and the 0.5 s blend out of HOLD.
-- **Thresholds and evidence:** the safety thresholds (from `_summary.json`), the state-change list, and the timeline figure from `analyze_log.py`.
-- **Latency:** p50/p95/max end-to-end from `analyze_log.py`. It measures from when a pose is read to when the command reaches the simulator; it does not include headset tracking latency inside SteamVR.
